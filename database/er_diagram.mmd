@@ -1,0 +1,10 @@
+erDiagram
+    ROLE |o--o{ EMPLOYEE : "assigned to"
+    ROLE ||--o{ ROLE_SKILL_REQUIREMENT : requires
+    SKILL ||--o{ ROLE_SKILL_REQUIREMENT : "required by"
+    EMPLOYEE ||--o{ EMPLOYEE_SKILL : has
+    SKILL ||--o{ EMPLOYEE_SKILL : "held by"
+    COURSE ||--o{ COURSE_SKILL : teaches
+    SKILL ||--o{ COURSE_SKILL : "taught by"
+    EMPLOYEE ||--o{ ENROLMENT : makes
+    COURSE ||--o{ ENROLMENT : receives
