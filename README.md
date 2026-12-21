@@ -26,10 +26,106 @@ Organisations cannot see which skills their people lack for the roles they need,
 | R1-R3 | Reports | 13, 14, 15 |
 | Mongo | Activity logs | 16 |
 
-## 5. Technology Stack
+## 5. Agile Methodology
+
+### 5.1 Introduction and Why Agile
+Agile means building software in small steps: build a working part, check it, learn from it, then build the next part. Scrum is the Agile framework used here. Work is planned as a backlog of features and delivered in short fixed-length cycles called **sprints**, each ending with something that runs.
+
+Agile suited this project because it has several dependent layers (database, service layer, MongoDB logging, menu), a large scope (5 functional requirements, 3 reports, 4 business rules) and a fixed 10-day schedule. Building the database first and checking each layer before the next reduced risk and found errors early.
+
+### 5.2 Scrum Roles
+Scrum roles are described below as theory, with how each maps to this project. Only the developer role is a real person here.
+
+| Scrum role       | Responsibility             | In this project                                              |
+| ---------------- | -------------------------- | ------------------------------------------------------------ |
+| Product Owner    | Decides what is built      | The case-study document defines the requirements             |
+| Scrum Master     | Keeps the process on track | The developer, through self-management                       |
+| Development Team | Designs, builds and tests  | The student developer (AI assistance declared in Section 11) |
+
+### 5.3 Sprint Plan
+The case study is delivered in three sprints over 10 working days. Each sprint ends with a short demo, and feedback is applied in the next sprint.
+
+| Sprint   | Days      | Sprint goal                       | Key deliverables                                                                                                                     |
+| -------- | --------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Sprint 1 | Days 1-3  | Database and domain model         | ER diagram, SQL scripts (tables, sample data, reports), project skeleton, entity classes                                             |
+| Sprint 2 | Days 4-7  | Data access and business logic    | Utility classes, service interface and implementation, custom exceptions, MongoDB logging; all features working against the database |
+| Sprint 3 | Days 8-10 | Application, testing and delivery | Menu-driven MainModule, 51 unit tests, README, final submission and demo                                                             |
+
+### 5.4 Sprint 1: Database and Domain Model (Days 1-3)
+**Goal:** a working schema and domain model that every later layer can rely on.
+
+| Ref   | Expected outcome                                                          | Evidence in this project                             |
+| ----- | ------------------------------------------------------------------------- | ---------------------------------------------------- |
+| S1-O1 | Project with the entity, dao, exception, util, main and tests layers      | Layer folders, each with an __init__.py              |
+| S1-O2 | ER diagram covering all 8 entities and their relationships                | Section 9 and database/er_diagram.mmd                |
+| S1-O3 | SQL scripts for the tables with keys and constraints, and the sample data | database/create_tables.sql, database/sample_data.sql |
+| S1-O4 | SQL queries for the reports R1 to R3                                      | database/reports.sql and view vw_employee_skill_gap  |
+| S1-O5 | Entity classes with private variables, constructors, getters and setters  | entity/ (Employee, Role, Skill, Course, Enrolment)   |
+
+### 5.5 Sprint 2: Data Access and Business Logic (Days 4-7)
+**Goal:** every functional requirement and business rule working against SQL Server, with MongoDB logging.
+
+| Ref   | Expected outcome                                                                        | Evidence in this project                                                                |
+| ----- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| S2-O1 | Settings file, property reader and connection classes for SQL Server and MongoDB        | db.properties, util/config_reader.py, util/db_connection.py, util/mongodb_connection.py |
+| S2-O2 | Service interface covering all functional requirements                                  | dao/service_interface.py (abc.ABC)                                                      |
+| S2-O3 | Custom exceptions for the business rules and not-found cases                            | exception/custom_exceptions.py                                                          |
+| S2-O4 | Service implementation of FR1 to FR5 with parameterised queries and BR1 to BR4 enforced | dao/service_implementation.py                                                           |
+| S2-O5 | Code review: naming, closing connections, removing duplicate code                       | Shared helpers (_session, _fetch_all, _delete); snake_case names                        |
+| Mongo | Activity log with insert, find and aggregation                                          | dao/mongodb_logger.py, collection activity_log                                          |
+
+### 5.6 Sprint 3: Application, Testing and Delivery (Days 8-10)
+**Goal:** a complete, tested and documented application ready for the demo.
+
+| Ref   | Expected outcome                                                     | Evidence in this project                                  |
+| ----- | -------------------------------------------------------------------- | --------------------------------------------------------- |
+| S3-O1 | Loop-driven console menu with every functionality and an Exit option | main/main_module.py (17 menu options)                     |
+| S3-O2 | Input validation and exception handling; the menu never crashes      | util/validators.py; errors handled in MainModule          |
+| S3-O3 | At least 15 unit tests passing                                       | tests/test_platform.py: 51 tests, all passing             |
+| S3-O4 | README with setup steps, scripts and how to run the app and tests    | This README                                               |
+| S3-O5 | Final submission and 10-minute demo                                  | Zip or GitHub link; demo scenarios A1 and A2 (Section 23) |
+
+### 5.7 Sprint Ceremonies
+| Ceremony       | Purpose                                              | How it is applied here                                                                      |
+| -------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Daily stand-up | What I finished, what I will do next, what blocks me | Used as a personal daily check, since this is a one-person project                          |
+| Task board     | Track every task in To Do, In Progress and Done      | Backlog items moved through these three states; no external tool such as Jira               |
+| Sprint review  | Demo the sprint deliverables                         | Run the scripts, service layer or menu at the end of each sprint; final demo to the trainer |
+| Retrospective  | One thing to keep and one to improve                 | Short notes per sprint (table below)                                                        |
+
+**Sprint retrospective notes**
+
+| Sprint   | Keep                                                | Improve                                           |
+| -------- | --------------------------------------------------- | ------------------------------------------------- |
+| Sprint 1 | Design the ER diagram before writing SQL            | Plan sample data earlier so it supports the demos |
+| Sprint 2 | One shared transaction helper for all database work | Write tests alongside each feature                |
+| Sprint 3 | A fake database cursor for fast, independent tests  | Run the SQL scripts on SQL Server earlier         |
+
+### 5.8 Definition of Done
+| Done when           | Meaning                                                                |
+| ------------------- | ---------------------------------------------------------------------- |
+| Works from the menu | The feature can be used through the console                            |
+| Rules enforced      | Business rules raise the right custom exception                        |
+| Input validated     | Bad input gives a clear message and does not crash                     |
+| Logged and tested   | Successful operations reach MongoDB and a unit test covers the feature |
+
+### 5.9 Agile Workflow
+```mermaid
+flowchart LR
+    A[Requirements] --> B[Product Backlog]
+    B --> C[Sprint Planning]
+    C --> D[Build and Test]
+    D --> E[Sprint Review]
+    E --> F[Retrospective]
+    F --> G{More sprints?}
+    G -- Yes --> C
+    G -- No --> H[Final delivery]
+```
+
+## 6. Technology Stack
 Python 3.13, VS Code, Windows, Microsoft SQL Server (T-SQL) with `pyodbc`, MongoDB with `pymongo`, `unittest`.
 
-## 6. Architecture
+## 7. Architecture
 ```
 main  ->  dao (service interface + implementation + MongoDB logger)  ->  util (config, connections, validators)
             |                                                              |
@@ -42,7 +138,7 @@ main  ->  dao (service interface + implementation + MongoDB logger)  ->  util (c
 - `util/`: property reader, SQL Server connection (static connection), MongoDB helper, validators.
 - `main/main_module.py`: `MainModule` class, menu loop, input validation, exception handling.
 
-## 7. Folder Structure
+## 8. Folder Structure
 ```
 SkillGapPlatform/
 ├── entity/        employee.py role.py skill.py course.py enrolment.py
@@ -58,7 +154,7 @@ SkillGapPlatform/
 ```
 Every package folder has an `__init__.py` that exports the package's public classes. `util/validators.py` is an extra file shared by the entity and service layers.
 
-## 8. ER Diagram
+## 9. ER Diagram
 ```mermaid
 erDiagram
     ROLE |o--o{ EMPLOYEE : "assigned to"
@@ -124,7 +220,7 @@ erDiagram
 ```
 SQL table names: `Role`, `Skill`, `Employee`, `RoleSkillRequirement`, `EmployeeSkill`, `Course`, `CourseSkill`, `Enrolment`. The view `vw_employee_skill_gap` supports report R1.
 
-## 9. Database Relationships
+## 10. Database Relationships
 - Role to Employee: one-to-many (`Employee.role_id`, optional).
 - Role to Skill: many-to-many through `RoleSkillRequirement` (required level 1-5).
 - Employee to Skill: many-to-many through `EmployeeSkill` (level 1-5).
@@ -133,7 +229,7 @@ SQL table names: `Role`, `Skill`, `Employee`, `RoleSkillRequirement`, `EmployeeS
 - Junction tables use composite primary keys. Deleting a role, employee or course removes its junction rows; deleting a skill that is still in use is refused.
 - CHECK constraints: skill levels 1-5, positive capacity and duration, valid status, `completed_on` set only when the status is Completed.
 
-## 10. Business Rules
+## 11. Business Rules
 | Rule | Where it is enforced |
 |------|----------------------|
 | BR1 Course capacity | `enrol_employee` locks the course row, counts seats, and stores `Waitlisted` when full. A waitlisted enrolment can become `Enrolled` manually only if a seat is free (`CourseFullError`). |
@@ -155,7 +251,7 @@ Enrolment lifecycle: `Waitlisted -> Enrolled | Dropped`, `Enrolled -> Completed 
 ### AI assistance
 This project was developed with the help of an AI assistant (Claude). I have reviewed the code and can explain every part of it.
 
-## 11. MongoDB Activity Logging
+## 12. MongoDB Activity Logging
 Collection `activity_log`. One document is written after each successful operation (after the SQL commit):
 ```json
 {
@@ -168,16 +264,16 @@ Collection `activity_log`. One document is written after each successful operati
 ```
 Failed operations (duplicate enrolment, rule violations, database errors) are rolled back and never logged. If MongoDB is not reachable the application keeps working, shows one warning, and switches logging off for the session. Menu 16 supports find by record ID, find by date range, latest 20 logs, and counts per operation using an aggregation (`$group`).
 
-## 12. Application Features
+## 13. Application Features
 Main menu: 1 roles, 2 skills, 3 role-skill requirements, 4 employees, 5 employee skills, 6 skill-gap analysis, 7 courses, 8 course-skill mapping, 9 enrol, 10 view enrolments, 11 update enrolment status, 12 complete course, 13 R1, 14 R2, 15 R3, 16 MongoDB logs, 17 Exit. Invalid numbers, empty input, bad dates, bad levels, bad statuses, unknown IDs and rule violations all show a message and return to the menu.
 
-## 13. Installation Requirements
+## 14. Installation Requirements
 - Windows 10/11, Python 3.13, VS Code (with the Python extension)
 - SQL Server (Express is fine) and SSMS, Azure Data Studio or the VS Code SQL Server extension
 - Microsoft ODBC Driver 18 (or 17) for SQL Server
 - MongoDB Community Server running locally (or a MongoDB Atlas URI)
 
-## 14. Setup (PowerShell, from the project root)
+## 15. Setup (PowerShell, from the project root)
 ```powershell
 cd path\to\SkillGapPlatform
 py -3.13 -m venv .venv
@@ -191,7 +287,7 @@ Check the installed ODBC driver name:
 Get-OdbcDriver | Where-Object Name -like "*SQL Server*" | Select-Object Name
 ```
 
-## 15. SQL Server Setup and Script Order
+## 16. SQL Server Setup and Script Order
 Run in this order (SSMS / Azure Data Studio, or `sqlcmd`):
 1. `database/create_tables.sql` creates database `SkillGapDB`, the eight tables, indexes and the view. It drops existing project tables first, so it can be re-run.
 2. `database/sample_data.sql` loads the sample data. It clears the tables first, so it can also be re-run to reset the demo.
@@ -206,10 +302,10 @@ To use another database name, change the `SkillGapDB` lines at the top of the th
 
 Sample data: 6 roles, 10 skills, 8 employees, 8 courses, 24 role requirements, 33 employee skills, 12 course-skill rows and 18 enrolments.
 
-## 16. MongoDB Setup
+## 17. MongoDB Setup
 Install MongoDB Community Server and make sure the service is running. The database and collection are created automatically on the first log. Local URI: `mongodb://localhost:27017`.
 
-## 17. Configuration (`db.properties`)
+## 18. Configuration (`db.properties`)
 `db.properties` is already filled with standard local defaults, so a default local install works without edits:
 | Key | Default | Change it when |
 |-----|---------|----------------|
@@ -223,18 +319,18 @@ Install MongoDB Community Server and make sure the service is running. The datab
 
 Values beginning with `YOUR_` are treated as unset and the program names the key to fix. Do not commit real passwords to a public repository.
 
-## 18. Running the Application
+## 19. Running the Application
 ```powershell
 python -m main.main_module
 ```
 
-## 19. Unit Testing
+## 20. Unit Testing
 ```powershell
 python -m unittest discover -s tests -t . -v
 ```
 The tests use a fake database cursor and a mocked MongoDB, so they need no running servers and can run in any order. They cover BR1-BR4, the enrolment lifecycle, gap calculation with several value sets, not-found exceptions, input validation, reports R1-R3 (result mapping and query shape), transaction rollback, the MongoDB logger, configuration reading and menu robustness (51 tests). Because the database is faked, the SQL statements themselves must be verified against SQL Server by running the application (see the demo scenarios).
 
-## 20. Sample Console Output (illustrative, from the sample data)
+## 21. Sample Console Output (illustrative, from the sample data)
 ```
 Skill gap: Arjun Patel -> Software Developer
 Skill            | Required | Current | Missing
@@ -254,12 +350,12 @@ Error: Course 2 is full, so no seat can be given.
 Error: Status must be one of: Waitlisted, Enrolled, Completed, Dropped.
 ```
 
-## 21. Report Descriptions
+## 22. Report Descriptions
 - **R1 Skill gap per employee** (menu 13): employee, target role, skill, required, current, missing level and overall gap score, from the view `vw_employee_skill_gap`.
 - **R2 Course completion rate** (menu 14): course, total enrolments, completed enrolments, completion percentage (`LEFT JOIN`, `GROUP BY`, `SUM`, `COUNT`).
 - **R3 Most-required skills** (menu 15): skill and the number of roles requiring it, most required first (`JOIN`, `GROUP BY`, `COUNT DISTINCT`).
 
-## 22. Demo Scenarios
+## 23. Demo Scenarios
 After running `sample_data.sql`, start the app and enter your name and actor.
 
 **A1 Capacity and duplicate enrolment** (course 4, Docker and Containers: capacity 3, 1 seat taken)
@@ -280,9 +376,9 @@ After running `sample_data.sql`, start the app and enter your name and actor.
 
 Run `sample_data.sql` again to reset the data between demos.
 
-## 23. Known Limits
+## 24. Known Limits
 - The application was not run against a live SQL Server or MongoDB while it was written; the first run on your machine is the real integration test.
 - Menu access is not restricted by actor.
 
-## 24. Conclusion
+## 25. Conclusion
 The platform covers FR1-FR5, the three reports, the four business rules, the enrolment lifecycle with automatic waitlist promotion, and MongoDB activity logging, in a layered structure with unit tests and separate SQL scripts.
